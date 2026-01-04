@@ -1,0 +1,26 @@
+FROM node:20-alpine
+
+# Creates /app if missing and sets it as the working directory.
+# Subsequent commands (COPY, RUN, CMD) run from this directory.
+WORKDIR /app
+
+# Copies package.json and package-lock.json (if present) into /app.
+# This leverages Docker layer caching: dependency install runs only when these files change.
+COPY package*.json ./
+
+# Installs production and development dependencies.
+RUN npm install
+
+# Copies the rest of the application into /app.
+# This is done after npm install to maximize cache hits.
+COPY . .
+
+# Documents that the container listens on port 3000.
+# Does not publish the port; that's done via docker run -p or docker-compose.yml.
+EXPOSE 3000
+
+# Run Next.js development server with hot-reload
+# Next.js dev server (next dev) automatically watches for file changes and hot-reloads.
+# The volume mount in docker-compose.yml ensures file changes are detected.
+# Next.js 16+ binds to 0.0.0.0 by default, allowing connections from outside the container.
+CMD ["npm", "run", "dev"]
