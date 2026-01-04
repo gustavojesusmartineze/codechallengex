@@ -1,0 +1,25 @@
+FROM node:20-alpine
+
+# Creates /app if missing and sets it as the working directory.
+# Subsequent commands (COPY, RUN, CMD) run from this directory.
+WORKDIR /app
+
+# Copies package.json and package-lock.json (if present) into /app.
+# This leverages Docker layer caching: dependency install runs only when these files change.
+COPY package*.json ./
+
+# Installs production and development dependencies.
+RUN npm install
+
+# Copies the rest of the application into /app.
+# This is done after npm install to maximize cache hits.
+COPY . .
+
+# Documents that the container listens on port 3000.
+# Does not publish the port; that’s done via docker run -p or docker-compose.yml.
+EXPOSE 3000
+
+# Run nodemon via ts-node for development
+# Uses ts-node to run TypeScript without a separate compile step.
+# Restarts the app on file changes.
+CMD ["npx", "nodemon", "--watch", "src", "--ext", "ts", "--exec", "ts-node", "src/index.ts"]
