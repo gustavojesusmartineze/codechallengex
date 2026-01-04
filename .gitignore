@@ -1,0 +1,5 @@
+.env
+/backend/express/node_modules
+/backend/nestjs/node_modules
+/frontend/react/node_modules
+/frontend/next/node_modules

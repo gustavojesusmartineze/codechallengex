@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # --- DATABASES ---
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: challengedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo-db:
+    image: mongo:latest
+    container_name: mongo_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # --- BACKEND: EXPRESS ---
+  express-be:
+    build: 
+      context: ./backend/express
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/express:/app
+      - /app/node_modules
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://user:password@postgres-db:5432/challengedb
+      - MONGO_URI=mongodb://mongo-db:27017/challengedb
+    depends_on:
+      - postgres-db
+      - mongo-db
+
+  # --- BACKEND: NESTJS ---
+  nest-be:
+    build:
+      context: ./backend/nest
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/nest:/app
+      - /app/node_modules
+    ports:
+      - "3002:3000"
+    depends_on:
+      - postgres-db
+
+  # --- FRONTEND: REACT (Vite) ---
+  react-fe:
+    build:
+      context: ./frontend/react
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend/react:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+
+  # --- FRONTEND: NEXT.JS ---
+  next-fe:
+    build:
+      context: ./frontend/next
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend/next:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  mongo_data:
