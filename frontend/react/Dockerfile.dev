@@ -15,8 +15,12 @@ RUN npm install
 # This is done after npm install to maximize cache hits.
 COPY . .
 
+# Run tests to verify the application before starting the dev server.
+# Uses --run flag to run tests once (not in watch mode) and exit.
+RUN npm run test -- --run
+
 # Documents that the container listens on port 3000.
-# Does not publish the port; that’s done via docker run -p or docker-compose.yml.
+# Does not publish the port; that's done via docker run -p or docker-compose.yml.
 EXPOSE 5173
 
 # Run nodemon via ts-node for development
